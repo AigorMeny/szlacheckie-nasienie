@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Szlacheckie nasienie</title>
+<meta name="description" content="Szlacheckie nasienie – gra w przeglądarce.">
+<meta name="theme-color" content="#7d1226">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237d1226'/%3E%3Cpath d='M32 28c11 6 13 20 0 30-13-10-11-24 0-30z' fill='%23f2e6cc'/%3E%3Cpath d='M32 28V14M32 20c2-9 9-12 16-11 0 8-7 13-16 11zM32 24c-2-9-9-12-16-11 0 8 7 13 16 11z' fill='%238fae5d' stroke='%238fae5d' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Grenze:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100svh;
+    display: grid; grid-template-rows: 34px 1fr 34px;
+    background: #7d1226; color: #f2e6cc;
+    font-family: Grenze, Georgia, serif; font-size: 20px; line-height: 1.4;
+  }
+  /* pas kontuszowy */
+  .pas {
+    background:
+      linear-gradient(#f2e6cc, #f2e6cc) 0 4px / 100% 2px no-repeat,
+      linear-gradient(#f2e6cc, #f2e6cc) 0 28px / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg, #24402f 0 26px, #c08a2e 26px 32px, #f2e6cc 32px 36px, #c08a2e 36px 42px);
+  }
+  main { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px; text-align: center; }
+  svg { width: min(44vw, 200px); height: auto; }
+  h1 {
+    margin: 12px 0 28px; font: 600 clamp(46px, 13vw, 104px)/.92 "Grenze Gotisch", Georgia, serif;
+    text-wrap: balance;
+  }
+  a.graj {
+    display: inline-block; padding: 14px 52px; background: #f2e6cc; color: #7d1226;
+    font-size: 28px; font-weight: 600; text-decoration: none; border-radius: 4px;
+  }
+  a.graj:hover { background: #fff; }
+  a.graj:focus-visible { outline: 3px solid #c08a2e; outline-offset: 4px; }
+  p { margin: 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="pas"></div>
+  <main>
+    <svg viewBox="0 0 200 210" aria-hidden="true">
+      <path d="M100 104V52" stroke="#8fae5d" stroke-width="7" stroke-linecap="round"/>
+      <path d="M100 70c6-34 32-48 62-44 0 32-28 52-62 44z" fill="#8fae5d"/>
+      <path d="M100 88c-6-34-32-48-62-44 0 32 28 52 62 44z" fill="#8fae5d"/>
+      <path d="M100 70c18-10 34-22 46-34M100 88c-18-10-34-22-46-34" fill="none" stroke="#24402f" stroke-width="2.5"/>
+      <path d="M100 104c42 18 46 66 0 100-46-34-42-82 0-100z" fill="#f2e6cc"/>
+      <path d="M72 168v-26l14 12 14-20 14 20 14-12v26z" fill="#c08a2e"/>
+      <path d="M72 173h56" stroke="#c08a2e" stroke-width="5"/>
+      <circle cx="72" cy="139" r="4" fill="#c08a2e"/><circle cx="100" cy="131" r="4" fill="#c08a2e"/><circle cx="128" cy="139" r="4" fill="#c08a2e"/>
+    </svg>
+    <h1>Szlacheckie nasienie</h1>
+    <a class="graj" id="graj" href="gra/" hidden>Graj</a>
+    <p id="wkrotce">Gra pojawi się tutaj wkrótce.</p>
+  </main>
+  <div class="pas"></div>
+<script>
+  // Przycisk "Graj" pokazuje się sam, gdy w repozytorium jest plik gra/index.html
+  fetch("gra/index.html", { method: "HEAD", cache: "no-store" }).then(function (r) {
+    if (!r.ok) return;
+    document.getElementById("graj").hidden = false;
+    document.getElementById("wkrotce").hidden = true;
+  }).catch(function () {});
+</script>
+</body>
+</html>
