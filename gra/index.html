@@ -24,9 +24,24 @@ button{font:19px Georgia,serif;color:#fdf0d4;background:#681420;border:1px solid
 <div id="ek"><img id="logo" src="logo.webp" alt="Szlacheckie nasienie">
 <div id="inst" hidden><p>Żeby grać na pełnym ekranie, dodaj grę do ekranu początkowego:</p><ol><li>Dotknij <b>Udostępnij</b> <svg viewBox="0 0 24 24" fill="none" stroke="#e8c98d" stroke-width="2"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/></svg> na pasku Safari (czasem ukryte pod <b>•••</b>).</li><li>Wybierz <b>Do ekranu początkowego</b>.</li><li>Dotknij <b>Dodaj</b> i otwórz grę z ikony.</li></ol><button id="tu">Zagraj tutaj, z paskiem Safari</button></div>
 <div id="lad"><p id="tx">Wczytywanie gry…</p><div class="b"><i id="ps"></i></div><p id="ile" style="font-size:15px"></p></div></div>
+<audio id="cisza" loop playsinline preload="auto"></audio>
+<script>
+// Dzwiek na iPhonie: gra ma grac takze przy wlaczonym wyciszeniu telefonu i wracac po przerwie (telefon, blokada ekranu).
+(()=>{const L=[],A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ const N=class extends A{constructor(...a){super(...a);L.push(this)}};window.AudioContext=N;if(window.webkitAudioContext)window.webkitAudioContext=N;
+ // sekunda ciszy jako zwykly plik: starsze iPhone'y dopiero wtedy traktuja strone jak odtwarzacz
+ const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),t=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);t(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+ const c=document.getElementById('cisza');c.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));let mowa=0;
+ const start=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}if(c.paused)c.play().catch(()=>{});L.forEach(x=>{if(x.state!=='running')x.resume().catch(()=>{})});
+  if(!mowa&&window.speechSynthesis){mowa=1;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}};
+ for(const z of['touchend','pointerup','click','keydown'])addEventListener(z,start,{capture:true,passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)c.pause()});
+ window.stanDzw=()=>[c.paused?'cisza stoi':'cisza gra',L.map(x=>x.state).join()]})();
+</script>
 <script src="index.js"></script>
 <script>
-const K={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18217936,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"},$=i=>document.getElementById(i),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),pelny=navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+const K={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18219872,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"},$=i=>document.getElementById(i),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),pelny=navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
 const blad=t=>{$('inst').hidden=true;$('lad').hidden=false;$('ek').hidden=false;$('tx').textContent=t;$('ps').parentNode.hidden=true;const b=document.createElement('button');b.textContent='Wczytaj ponownie';b.onclick=()=>location.reload();$('lad').append(b)};
 window.graGotowa=()=>{$('ek').hidden=true};
 function graj(){$('inst').hidden=true;$('lad').hidden=false;const br=Engine.getMissingFeatures({threads:false});if(br.length)return blad('Ta przeglądarka jest za stara. Potrzebny jest iPhone z iOS 16.4 lub nowszym.');
