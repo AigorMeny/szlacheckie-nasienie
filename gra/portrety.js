@@ -1,1 +1,1 @@
-const TWARZE={'g1': 'g1-6.jpg', 'g2': 'g2-6.jpg', 'g3': 'g3-6.jpg', 'g4': 'g4-6.jpg', 'g5': 'g5-6.jpg', 'g6': 'g6-6.jpg', 'p1': 'p1-6.jpg', 'p2': 'p2-6.jpg', 'p3': 'p3-6.jpg', 'p4': 'p4-6.jpg', 'p5': 'p5-6.jpg', 'p6': 'p6-6.jpg', 'p7': 'p7-6.jpg'};
+const TWARZE={'g1': 'g1-7.jpg', 'g2': 'g2-7.jpg', 'g3': 'g3-7.jpg', 'g4': 'g4-7.jpg', 'g5': 'g5-7.jpg', 'g6': 'g6-7.jpg', 'p1': 'p1-7.jpg', 'p2': 'p2-7.jpg', 'p3': 'p3-7.jpg', 'p4': 'p4-7.jpg', 'p5': 'p5-7.jpg', 'p6': 'p6-7.jpg', 'p7': 'p7-7.jpg'};
