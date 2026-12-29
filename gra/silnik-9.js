@@ -60,7 +60,7 @@ vec3 xf(out vec3 N){vec3 p=aP;N=aN;int b=int(aB.x);vec4 q=pv[b];float ph=i2.x,at
  if(m==1||m==2){float g=m==1?ph:ph+3.14159,mv=min(1.,abs(ph)*9.);if(k2>0.)rx(p,N,kv[b],max(0.,sin(g+2.2))*.95*k2*mv*(abs(pv[0].w-9.)<.5?1.:.8));rx(p,N,q.xyz,-sin(g)*.62*w*mv);}
  else if(m==11||m==12){float g=(m==11?ph:ph+3.14159)+.5,mv=min(1.,abs(ph)*9.);if(k2>0.)rx(p,N,kv[b],-max(0.,sin(g+2.2))*.75*k2*mv);rx(p,N,q.xyz,-sin(g)*.55*w*mv);}
  else if(m==9){if(k2>0.)rx(p,N,kv[b],(-.15*abs(sin(ph))-at*.0)*k2);rx(p,N,q.xyz,(sin(ph)*.42)*w);}
- else if(m==10){if(k2>0.)rx(p,N,kv[b],-at*.7*k2);rx(p,N,q.xyz,(-sin(ph)*.30-at*1.35)*w);}
+ else if(m==10){if(k2>0.)rx(p,N,kv[b],-at*.7*k2);rx(p,N,q.xyz,(-sin(ph)*.30*(1.-clamp(at,0.,1.))-at*1.35)*w);}
  else if(m==13){rx(p,N,q.xyz,-at*1.12*w);}
  else if(m==14){if(k2>0.)rx(p,N,kv[b],-at*.55*k2);rx(p,N,q.xyz,-at*.95*w);}
 
