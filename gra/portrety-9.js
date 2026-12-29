@@ -1,1 +1,0 @@
-const TWARZE={'g1': 'g1-9.jpg', 'g2': 'g2-9.jpg', 'g3': 'g3-9.jpg', 'g4': 'g4-9.jpg', 'g5': 'g5-9.jpg', 'g6': 'g6-9.jpg', 'p1': 'p1-9.jpg', 'p2': 'p2-9.jpg', 'p3': 'p3-9.jpg', 'p4': 'p4-9.jpg', 'p5': 'p5-9.jpg', 'p6': 'p6-9.jpg', 'p7': 'p7-9.jpg'};
