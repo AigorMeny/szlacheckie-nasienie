@@ -57,7 +57,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*px-gl_FragCoord.y)/px-ctr;
  vec2 b2=max(-w,w-N);float ou=max(0.,max(b2.x,b2.y));c*=1.-smoothstep(2.,18.,ou)*.30;
  float sd=texture(C,gl_FragCoord.xy/(S*px)).r;c*=1.-sd*.46*(1.-se.y*.3);c=(c-.5)*sw.y+.5;c*=sw.x*vec3(1.+sw.z,1.,1.-sw.z);o=vec4(c,1.);}`;
 const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}};
-const obr=src=>new Promise((r,j)=>{const i=new Image;src+='?v=16';i.onload=()=>r(i);i.onerror=()=>j(new Error('Brak pliku '+src));i.src=src});
+const obr=src=>new Promise((r,j)=>{const i=new Image;src+='?v=17';i.onload=()=>r(i);i.onerror=()=>j(new Error('Brak pliku '+src));i.src=src});
 let img=null,mapTex=null;
 async function init(c){cv=c;gl=c.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:false});if(!gl)return false;
  const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE),duzy=mx>=8192&&HQ;at=duzy?ATLAS.d:ATLAS.m;meta=ATLAS.meta;const sf=duzy?'':'_m';
@@ -94,11 +94,12 @@ function lalka(n,x,y,z,o){const M=meta[n];if(!M)return;const f=M.s*cam.U*(o.s||1
  const du=ga>.5?.42:.60,OF=N===4?(ga>.5?[.46,.58,0,.12]:[.25,.75,0,.5]):[0,.5];
  // wysokość ciała: najniżej w podwójnym podporze
  const bob=am*(zw?(ga>.5?Hh*.055*(.5-.5*Math.cos(6.283*(cy+.25))):Hh*.010*Math.sin(12.566*cy)):Hh*.020*(.5-.5*Math.cos(12.566*(cy-.05))));
- const add=(s,P,dk,uv,tt)=>{if(rot)P=rotP(P.map((v,i)=>v+(i&1?Y:X)),X,Y,rot);else for(let i=0;i<8;i+=2){P[i]+=X;P[i+1]+=Y}L.push({k:k+dk,s,P,a:ba.a??1,c:ba.c||B1,t:tt||T0,sn:0,je:0,li:ba.li||0,m:0,v0:0,uv})};
+ const add=(s,P,dk,uv,tt)=>{if(rot)P=rotP(P.map((v,i)=>v+(i&1?Y:X)),X,Y,rot);else for(let i=0;i<8;i+=2){P[i+1]+=Y+sk*P[i];P[i]+=X}L.push({k:k+dk,s,P,a:ba.a??1,c:ba.c||B1,t:tt||T0,sn:0,je:0,li:ba.li||0,m:0,v0:0,uv})};
  const cienQ=(s,l,r,T,b)=>{if(rot||o.ci===0)return;const w=y=>[y*.22,-y*-.62];SH.push({s,P:[X+l+T*.62,Y+T*.22,X+r+T*.62,Y+T*.22,X+r+b*.62,Y+b*.22,X+l+b*.62,Y+b*.22],a:(o.ci||.8)*(ba.a??1),v0:0})};
  const FO=[];
+ let sk=0;if(zw&&N===4){const q=M.n,a=(q[0][3]+q[1][3])/2,b=(q[2][3]+q[3][3])/2,c=(q[0][2]+q[1][2])/2,d=(q[2][2]+q[3][2])/2,nat=(a-b)/((c-d)*(o.f?-1:1)*f/f),m=Math.hypot(vx,vy);if(m>.2){const ch=Math.max(-.40,Math.min(.40,vy*cam.r/Math.max(.3,Math.abs(vx))*(vx<0?-1:1)));sk=Math.max(-.55,Math.min(.55,(ch-nat)*.7))}}
  for(let i=0;i<N;i++){const q=M.n[i],hx=q[0]*f*fl,hy=q[1]*f,fx=q[2]*f*fl,fy=q[3]*f,c=(cy+OF[i])%1;let p,up=0;if(c<du)p=.5-c/du;else{const t=(c-du)/(1-du);p=-.5+gl01(t);up=Math.sin(t*3.14159)}
-  const vis=Math.abs(fy-hy),leg=zw?vis:Math.max(vis,Hh*.47),st=Math.min(du,leg*(zw?1.7:1.25)/Math.max(1,Math.hypot(SX,SY)));const ox=SX*st*p*am,oy=SY*st*p*am-up*am*leg*(zw?(ga>.5?.26:.15):.17);FO.push([ox,oy]);
+  const vis=Math.abs(fy-hy),leg=zw?vis:Math.max(vis,Hh*.47),st=Math.min(du,leg*(zw?1.7:1.25)/Math.max(1,Math.hypot(SX,SY)));const sz_=zw?1:Math.min(1,.42+vis/leg*1.15);const ox=SX*st*p*am*sz_,oy=SY*st*p*am*sz_-up*am*leg*(zw?(ga>.5?.26:.15):.17);FO.push([ox,oy]);
   const s=at.s[n+'_'+i];if(!s)continue;const w=s[2]/s[6]*f,h=s[3]/s[6]*f,l=-s[4]*f*fl,r=l+w*fl,T=-s[5]*f,b=T+h,fr=1-vis/leg;// fr: ile nogi chowa się pod połami
   const d0=leg,dx=(fx+ox-hx),dy=(fy+oy-(fy-leg)+bob),dl=Math.hypot(dx,dy),zg=Math.sqrt(Math.max(0,(d0*.5)**2-(Math.min(dl,d0)*.5)**2))*.75+up*am*leg*.13,kx=(Math.abs(vx)>.15?Math.sign(vx):0)*zg*(zw&&i>1?-.55:1),ky=vy*zg*.35;
   const od=t=>{// przesunięcie punktu nogi: 0 biodro, .5 kolano, 1 stopa
@@ -106,19 +107,21 @@ function lalka(n,x,y,z,o){const M=meta[n];if(!M)return;const f=M.s*cam.U*(o.s||1
   const R=[0,.28,.54,.80,1],pt=R.map(v=>{const yy=T+(b-T)*v,t=Math.min(1,Math.max(0,fr+(1-fr)*(yy-hy)/Math.max(1,fy-hy-vis*.10)));return[yy,od(t)]});
   for(let j=0;j<4;j++){const[a,A]=pt[j],[e,B]=pt[j+1];add(s,[l+A[0],a+A[1],r+A[0],a+A[1],r+B[0],e+B[1],l+B[0],e+B[1]],N===4&&i%2?-.0006:-.0003+(vy>.1&&p*am>.1?.0002:0),[0,R[j],1,R[j+1]],o.t)}
   cienQ(s,l+ox*.5,r+ox*.5,T,b+oy)}
- const tn=n+(o.b&&at.s[n+'_b']?'_b':''),s=at.s[tn];if(!s)return[X,Y];const w=s[2]/s[6]*f,h=s[3]/s[6]*f,l=-s[4]*f*fl,T=-s[5]*f,hx=M.h[0]*f*fl,ta=(o.ta||0)*(o.f?-1:1),lu=o.lu||0,ma=Hh<46*1,cx=ma?3:5,ry=ma?4:7,sz=Hh*.17,ps=Math.sin(6.283*(cy+.05))*am,ar=o.ar??1,F0=FO[0]||[0,0],F1=FO[1]||F0,hipL=M.n.length&&!zw&&M.n[0][0]*(o.f?-1:1)<0?[F0,F1]:[F1,F0];
+ const tyl=o.b&&at.s[n+'_b']&&!zw,tn=n+(tyl?'_b':''),s=at.s[tn];/* od tyłu prawa ręka jest po prawej: tułów i ręce odbite, nogi nie */const gf=tyl?-fl:fl;if(!s)return[X,Y];const w=s[2]/s[6]*f,h=s[3]/s[6]*f,l=-s[4]*f*gf,T=-s[5]*f,hx=M.h[0]*f*gf,ta=(o.ta||0)*(o.f?-1:1),lu=o.lu||0,ma=Hh<46*1,cx=ma?3:5,ry=ma?4:7,sz=Hh*.17,ps=Math.sin(6.283*(cy+.05))*am,BB=M.b||[-9e3,9e3],bL=Math.min(BB[0]*gf,BB[1]*gf)*f,bR=Math.max(BB[0]*gf,BB[1]*gf)*f,F0=FO[0]||[0,0],F1=FO[1]||F0,hipL=M.n.length&&!zw&&M.n[0][0]*(o.f?-1:1)<0?[F0,F1]:[F1,F0];
  const go=zw?(x,y)=>{const u=x/Math.max(1,w*fl*.5)*Math.sign(fl),pit=am*(ga>.5?.075*Math.sin(6.283*cy):.010*Math.sin(12.566*cy+1)),nk=gl01((Math.abs(x)-w*.22)/(w*.2))*(-y/Hh);return[x,y-bob+x*pit+nk*Hh*.022*am*Math.sin(12.566*cy+.8)+(o.ta||0)*nk*Hh*.9]}
  :(x,y)=>{const t=y/Hh,up=gl01((-.40-t)/.16),an=ta*up,py0=-.46*Hh,u=(x-hx)/sz,au=Math.min(1.15,Math.abs(u)),sd=u<0?-1:1,a=Math.cos(an),b=Math.sin(an);let X1=hx+(x-hx)*a-(y-py0)*b,Y1=py0+(x-hx)*b+(y-py0)*a;
-  // ręce naprzeciw nóg, najmocniej przy dłoniach
-  const re=gl01((au-.66)/.38)*gl01((t+.80)/.18)*(1-gl01((t+.30)/.22))*gl01((1.9-Math.abs(u))/.5)*ar,wy=gl01((t+.80)/.42);const m=sd*ps*D*.062*re*wy;X1+=vx*m;Y1+=vy*cam.r*m-Math.abs(m)*.18;
-  // barki i głowa
-  X1+=ps*Hh*.008*up*(vy<0?-1:1);Y1+=u*ps*Hh*.007*up*(1-gl01((-.80-t)/.05));
-  // poły płaszcza idą za stopami
-  if(t>-.42){const g=gl01((t+.42)/.36)*.62,F=u<0?hipL[0]:hipL[1],G=u<0?hipL[1]:hipL[0],q=.5+.5*Math.min(1,au);X1+=(F[0]*q+G[0]*(1-q))*g;Y1+=(F[1]*q+G[1]*(1-q))*g*.35}
+  Y1+=(x-hx)/sz*ps*Hh*.004*up;
+  // tylko dół ubrania, w obrysie ciała, idzie za nogami
+  if(t>-.42&&bL<bR){const g=gl01((t+.42)/.36)*.55*gl01((x-bL+sz*.25)/(sz*.25))*gl01((bR+sz*.25-x)/(sz*.25)),F=u<0?hipL[0]:hipL[1],G=u<0?hipL[1]:hipL[0],q=.5+.5*au;X1+=(F[0]*q+G[0]*(1-q))*g;Y1+=(F[1]*q+G[1]*(1-q))*g*.35}
   return[X1+lu*(1-gl01((t+.45)/.45)*.6),Y1-bob*(1-gl01((t+.30)/.30))]};
- const G2=[];for(let j=0;j<=ry;j++)for(let i=0;i<=cx;i++)G2.push(go(l+w*fl*i/cx,T+h*j/ry));
+ const G2=[];for(let j=0;j<=ry;j++)for(let i=0;i<=cx;i++)G2.push(go(l+w*gf*i/cx,T+h*j/ry));
  for(let j=0;j<ry;j++)for(let i=0;i<cx;i++){const a=G2[j*(cx+1)+i],b=G2[j*(cx+1)+i+1],c=G2[(j+1)*(cx+1)+i+1],d=G2[(j+1)*(cx+1)+i];add(s,[a[0],a[1],b[0],b[1],c[0],c[1],d[0],d[1]],0,[i/cx,j/ry,(i+1)/cx,(j+1)/ry],o.t)}
- cienQ(s,l,l+w*fl,T,T+h);return[X,Y+M.top*f]}
+ cienQ(s,l,l+w*gf,T,T+h);
+ // ręce i narzędzia: sztywne części obracane w barku; zamach przy ciosie i pracy
+ if(M.r){const sg=gf<0?-1:1,ud=o.ud||0;M.r.forEach((q,i)=>{const e=at.s[n+'_r'+i];if(!e)return;const p=go(q[0]*f*gf,q[1]*f),W2=e[2]/e[6]*f,H2=e[3]/e[6]*f,L2=-e[4]*f*gf,T2=-e[5]*f,strona=(q[0]*gf<0?-1:1);let A=strona*ps*q[2]*.17*(vx>=0?1:-1)*(Math.abs(vx)>.15?1:.5)+ta*.9+(o.kol||0)*q[2]*.03,DX=0,DY=0;
+   if(ud&&q[3]===1){const ki=q[0]<0?1:-1;A+=ki*sg*(ud<0?ud*.5:ud*1.2)}else if(ud&&q[3]===2){DX=sg*ud*Hh*.13;DY=-ud*Hh*.09}else if(ud&&q[3]===3){DX=-sg*ud*Hh*.035;A-=sg*ud*.10}
+   const c=Math.cos(A),d=Math.sin(A),R=(x,y)=>[p[0]+DX+x*c-y*d,p[1]+DY+x*d+y*c],a0=R(L2,T2),a1=R(L2+W2*gf,T2),a2=R(L2+W2*gf,T2+H2),a3=R(L2,T2+H2);add(e,[...a0,...a1,...a2,...a3],tyl?-.0001:.0001,[0,0,1,1],o.t);cienQ(e,a0[0],a1[0],a0[1],a2[1])})}
+ return[X,Y+M.top*f]}
 const puff=(x,z,y,s,r,g,b,a,k=.05)=>{if(a<.004)return;const X=px(x,y),Y=py(x,y,z),R=s*cam.K;if(X<-R||X>W+R||Y<-R||Y>H+R||np++>1400)return;L.push({k:key(x,y)+k,m:1,P:[X-R,Y-R*.92,X+R,Y-R*.92,X+R,Y+R*.92,X-R,Y+R*.92],c:[Math.min(1,r),Math.min(1,g),Math.min(1,b)],a:Math.min(1,a)})};
 const kwadrat=(p,c)=>G.push({m:2,P:p.flatMap(v=>[px(v[0],v[2]),py(v[0],v[2],v[1])]),c,a:c[3]});
 const cien=(p,a)=>SH.push({pl:1,P:p.flatMap(v=>[px(v[0],v[1]),py(v[0],v[1])]),a});
@@ -137,7 +140,7 @@ function render(tm){cw=cv.width;ch=cv.height;dpr=cw/W;const g=gl;
 /* miniatury kart i figura w zakładce rodu */
 function ob2(x,n,X,Y,f,fl=1){const s=at.s[n];if(!s||!img)return;x.save();x.translate(X,Y);x.scale(fl,1);const k=f/s[6];x.imageSmoothingQuality='high';x.drawImage(img,s[0],s[1],s[2],s[3],-s[4]*f,-s[5]*f,s[2]*k,s[3]*k);x.restore()}
 function mini(n,w,h,pad=.04){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),s=at.s[n],M=meta[n];if(!s)return c;if(M&&M.n.length){const top=-M.top,f=h*(1-pad*2)/(top+6);figura(x,n,w/2,h*(1-pad)-4*f,f);return c}const f=Math.min(w*(1-pad*2)/(s[2]/s[6]),h*(1-pad*2)/(s[3]/s[6]));ob2(x,n,w/2+(s[4]-s[2]/s[6]/2)*f,h/2+(s[5]-s[3]/s[6]/2)*f,f);if(n==='mill')skrz2(x,w/2+(s[4]-s[2]/s[6]/2)*f,h/2+(s[5]-s[3]/s[6]/2)*f,f);return c}
-function figura(x,n,X,Y,f){const M=meta[n];M.n.forEach((_,i)=>ob2(x,n+'_'+i,X,Y,f));ob2(x,n,X,Y,f)}
+function figura(x,n,X,Y,f){const M=meta[n];M.n.forEach((_,i)=>ob2(x,n+'_'+i,X,Y,f));ob2(x,n,X,Y,f);(M.r||[]).forEach((q,i)=>ob2(x,n+'_r'+i,X+q[0]*f,Y+q[1]*f,f))}
 const PS=[[39,-62],[42,45]];
 function skrz2(x,X,Y,f){const s=at.s.skrz,h=ATLAS.mill;for(let i=0;i<4;i++){const a=i*Math.PI/2+.1,c=Math.cos(a),d=Math.sin(a),V=[PS[0][0]*c+PS[1][0]*d,PS[0][1]*c+PS[1][1]*d],w=[-PS[0][0]*d+PS[1][0]*c,-PS[0][1]*d+PS[1][1]*c],o=[X+h[0]*f,Y+h[1]*f];x.save();const k=.96/s[2],m=.37/s[3];x.setTransform(V[0]*f*k,V[1]*f*k,w[0]*f*m,w[1]*f*m,o[0]+(V[0]*.06-w[0]*.235)*f,o[1]+(V[1]*.06-w[1]*.235)*f);x.drawImage(img,s[0],s[1],s[2],s[3],0,0,s[2],s[3]);x.restore()}}
 // chorągiew na maszcie: płótno z pasków faluje na wietrze
