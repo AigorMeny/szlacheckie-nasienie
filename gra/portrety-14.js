@@ -1,0 +1,1 @@
+const TWARZE={'g1': 'g1-14.jpg', 'g2': 'g2-14.jpg', 'g3': 'g3-14.jpg', 'g4': 'g4-14.jpg', 'g5': 'g5-14.jpg', 'g6': 'g6-14.jpg', 'p1': 'p1-14.jpg', 'p2': 'p2-14.jpg', 'p3': 'p3-14.jpg', 'p4': 'p4-14.jpg', 'p5': 'p5-14.jpg', 'p6': 'p6-14.jpg', 'p7': 'p7-14.jpg'};
