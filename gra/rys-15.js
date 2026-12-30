@@ -57,7 +57,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*px-gl_FragCoord.y)/px-ctr;
  vec2 b2=max(-w,w-N);float ou=max(0.,max(b2.x,b2.y));c*=1.-smoothstep(2.,18.,ou)*.30;
  float sd=texture(C,gl_FragCoord.xy/(S*px)).r;c*=1.-sd*.46*(1.-se.y*.3);c=(c-.5)*sw.y+.5;c*=sw.x*vec3(1.+sw.z,1.,1.-sw.z);o=vec4(c,1.);}`;
 const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}};
-const obr=src=>new Promise((r,j)=>{const i=new Image;src+='?v=14';i.onload=()=>r(i);i.onerror=()=>j(new Error('Brak pliku '+src));i.src=src});
+const obr=src=>new Promise((r,j)=>{const i=new Image;src+='?v=15';i.onload=()=>r(i);i.onerror=()=>j(new Error('Brak pliku '+src));i.src=src});
 let img=null,mapTex=null;
 async function init(c){cv=c;gl=c.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:false});if(!gl)return false;
  const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE),duzy=mx>=4096&&(HQ||(Math.max(screen.width,screen.height)*(devicePixelRatio||1)>1900&&(navigator.deviceMemory||4)>=4));at=duzy?ATLAS.d:ATLAS.m;meta=ATLAS.meta;const sf=duzy?'':'_m';
@@ -86,18 +86,43 @@ function sp(n,x,y,z,o={}){const s=at.s[n];if(!s)return;const f=s[7]*cam.U*(o.s||
  const P=o.rot?rotP([l,T2,r,T2,r,b,l,b],X,Y,o.rot):[l+w2,T2,r+w2,T2,r,b,l,b];L.push({k:key(x,y)+(o.k||0),s,P,a:o.a??1,c:o.c||B1,t:o.t||T0,sn:o.sn||0,je:o.je||0,li:o.li||0,m:0,v0});
  if(o.ci){const hh=(Y-T2),q=o.ci,bb=b-Y;SH.push({s,P:[l-hh*.62,Y-hh*.20*1+0,r-hh*.62,Y-hh*.20,r+bb*.3,Y+bb*.5,l+bb*.3,Y+bb*.5],a:q*(o.a??1),v0})}}
 const rotP=(P,X,Y,a)=>{const c=Math.cos(a),s=Math.sin(a),o=[];for(let i=0;i<8;i+=2){const x=P[i]-X,y=P[i+1]-Y;o.push(X+x*c-y*s,Y+x*s+y*c)}return o};
-/* postać złożona z tułowia i nóg; ph to faza kroku, am siła ruchu, ta zamach */
-function lalka(n,x,y,z,o){const M=meta[n];if(!M)return;const f=M.s*cam.U*(o.s||1),X=px(x,y),Y=py(x,y,z)+(o.dy||0)*cam.U;if(X<-90||X>W+90||Y<-40||Y>H+160)return;const fl=o.f?-1:1,k=key(x,y)+(o.k||0),ph=o.ph||0,am=o.am||0,hy=M.h[1]*f,hx=M.h[0]*f*fl,q=M.zw?.30:.44,dx=(o.vx||0),dy=(o.vy||0),ba={c:o.c,t:o.t,li:o.li,a:o.a},bob=am*Math.abs(Math.sin(ph))*Math.abs(hy)*.055,N=M.n.length;
- const rot=o.rot||0,go=P=>rot?rotP(P,X,Y,rot):P,ci=[];
- const cz=(nm,fn,dk)=>{const s=at.s[nm];if(!s)return;const w=s[2]/s[6]*f,h=s[3]/s[6]*f,l=-s[4]*f*fl,r=l+w*fl,T=-s[5]*f,b=T+h;const P=go(fn(l,r,T,b).map((v,i)=>v+(i&1?Y:X)));L.push({k:k+dk,s,P,a:ba.a??1,c:ba.c||B1,t:nm===tn||o.t?.length?o.t||T0:T0,sn:0,je:0,li:ba.li||0,m:0,v0:0});if(!rot&&o.ci!==0){SH.push({s,P:P.map((v,i)=>i&1?Y+(v-Y)*.22:v+(P[i+1]-Y)*.62),a:(o.ci||.8)*(ba.a??1),v0:0})}};
- const tn=n+(o.b&&at.s[n+'_b']?'_b':'');
- for(let i=0;i<N;i++){const L4=M.n[i],leg=Math.abs(L4[3]-L4[1])*f,fa=ph+(N===4?[0,Math.PI,Math.PI,0][i]:i*Math.PI),sw=Math.sin(fa)*leg*q*am,up=Math.max(0,Math.cos(fa))*leg*(M.zw?.16:.22)*am;const ox=sw*dx,oy=sw*dy*.5-up,sk=o.sied?0:1;cz(n+'_'+i,(l,r,T,b)=>[l,T-bob*.6,r,T-bob*.6,r+ox*sk,b+oy*sk,l+ox*sk,b+oy*sk],N===4&&i%2?-.0004:-.0002)}
- const ta=(o.ta||0)*fl,c=Math.cos(ta),s=Math.sin(ta),lean=(o.po||0)*fl;
- cz(tn,(l,r,T,b)=>{const R=(x,y)=>{const u=x-hx,v=y-hy;return[hx+u*c-v*s+lean*-v*.0,hy+u*s+v*c-bob]};const A=R(l,T),B=R(r,T),C=R(r,b),D=R(l,b);return[A[0],A[1],B[0],B[1],C[0],C[1],D[0],D[1]]},0);return[X,Y+M.top*f]}
+/* postać: nogi o dwóch odcinkach z kolanem, stopa w podporze stoi w miejscu; tułów to siatka, więc zgina się w pasie, a ręce i poły pracują z krokiem.
+   ph faza kroku, am siła ruchu, ta skłon, D droga jednego pełnego kroku w polach, ga galop */
+const gl01=v=>v<0?0:v>1?1:v*v*(3-2*v);
+function lalka(n,x,y,z,o){const M=meta[n];if(!M)return;const f=M.s*cam.U*(o.s||1),X=px(x,y)+(o.dx||0)*cam.U,Y=py(x,y,z)+(o.dy||0)*cam.U;if(X<-90||X>W+90||Y<-40||Y>H+160)return;
+ const wf=o.wf??1,fl=(o.f?-1:1)*wf,k=key(x,y)+(o.k||0),ph=o.ph||0,am=o.am||0,Hh=-M.top*f,N=M.n.length,zw=M.zw,rot=o.rot||0,vx=o.vx||0,vy=o.vy||0,ga=o.ga||0,D=(o.D||.519)*cam.K,SX=vx*D,SY=vy*D*cam.r,ba={c:o.c,t:o.t,li:o.li,a:o.a},cy=((ph/6.28318)%1+1)%1;
+ const du=ga>.5?.42:.60,OF=N===4?(ga>.5?[.46,.58,0,.12]:[.25,.75,0,.5]):[0,.5];
+ // wysokość ciała: najniżej w podwójnym podporze
+ const bob=am*(zw?(ga>.5?Hh*.055*(.5-.5*Math.cos(6.283*(cy+.25))):Hh*.010*Math.sin(12.566*cy)):Hh*.020*(.5-.5*Math.cos(12.566*(cy-.05))));
+ const add=(s,P,dk,uv,tt)=>{if(rot)P=rotP(P.map((v,i)=>v+(i&1?Y:X)),X,Y,rot);else for(let i=0;i<8;i+=2){P[i]+=X;P[i+1]+=Y}L.push({k:k+dk,s,P,a:ba.a??1,c:ba.c||B1,t:tt||T0,sn:0,je:0,li:ba.li||0,m:0,v0:0,uv})};
+ const cienQ=(s,l,r,T,b)=>{if(rot||o.ci===0)return;const w=y=>[y*.22,-y*-.62];SH.push({s,P:[X+l+T*.62,Y+T*.22,X+r+T*.62,Y+T*.22,X+r+b*.62,Y+b*.22,X+l+b*.62,Y+b*.22],a:(o.ci||.8)*(ba.a??1),v0:0})};
+ const FO=[];
+ for(let i=0;i<N;i++){const q=M.n[i],hx=q[0]*f*fl,hy=q[1]*f,fx=q[2]*f*fl,fy=q[3]*f,c=(cy+OF[i])%1;let p,up=0;if(c<du)p=.5-c/du;else{const t=(c-du)/(1-du);p=-.5+gl01(t);up=Math.sin(t*3.14159)}
+  const vis=Math.abs(fy-hy),leg=zw?vis:Math.max(vis,Hh*.47),st=Math.min(du,leg*(zw?1.7:1.25)/Math.max(1,Math.hypot(SX,SY)));const ox=SX*st*p*am,oy=SY*st*p*am-up*am*leg*(zw?(ga>.5?.26:.15):.17);FO.push([ox,oy]);
+  const s=at.s[n+'_'+i];if(!s)continue;const w=s[2]/s[6]*f,h=s[3]/s[6]*f,l=-s[4]*f*fl,r=l+w*fl,T=-s[5]*f,b=T+h,fr=1-vis/leg;// fr: ile nogi chowa się pod połami
+  const d0=leg,dx=(fx+ox-hx),dy=(fy+oy-(fy-leg)+bob),dl=Math.hypot(dx,dy),zg=Math.sqrt(Math.max(0,(d0*.5)**2-(Math.min(dl,d0)*.5)**2))*.75+up*am*leg*.13,kx=(Math.abs(vx)>.15?Math.sign(vx):0)*zg*(zw&&i>1?-.55:1),ky=vy*zg*.35;
+  const od=t=>{// przesunięcie punktu nogi: 0 biodro, .5 kolano, 1 stopa
+   const e=t<.5?gl01(t*2)*.5+t*.5:gl01((1-t)*2)*.5+(1-t)*.5;return[ox*t+kx*e*1.5,-bob*(1-t)+oy*t+ky*e*1.5]};
+  const R=[0,.28,.54,.80,1],pt=R.map(v=>{const yy=T+(b-T)*v,t=Math.min(1,Math.max(0,fr+(1-fr)*(yy-hy)/Math.max(1,fy-hy-vis*.10)));return[yy,od(t)]});
+  for(let j=0;j<4;j++){const[a,A]=pt[j],[e,B]=pt[j+1];add(s,[l+A[0],a+A[1],r+A[0],a+A[1],r+B[0],e+B[1],l+B[0],e+B[1]],N===4&&i%2?-.0006:-.0003+(vy>.1&&p*am>.1?.0002:0),[0,R[j],1,R[j+1]],o.t)}
+  cienQ(s,l+ox*.5,r+ox*.5,T,b+oy)}
+ const tn=n+(o.b&&at.s[n+'_b']?'_b':''),s=at.s[tn];if(!s)return[X,Y];const w=s[2]/s[6]*f,h=s[3]/s[6]*f,l=-s[4]*f*fl,T=-s[5]*f,hx=M.h[0]*f*fl,ta=(o.ta||0)*(o.f?-1:1),lu=o.lu||0,ma=Hh<46*1,cx=ma?3:5,ry=ma?4:7,sz=Hh*.17,ps=Math.sin(6.283*(cy+.05))*am,ar=o.ar??1,F0=FO[0]||[0,0],F1=FO[1]||F0,hipL=M.n.length&&!zw&&M.n[0][0]*(o.f?-1:1)<0?[F0,F1]:[F1,F0];
+ const go=zw?(x,y)=>{const u=x/Math.max(1,w*fl*.5)*Math.sign(fl),pit=am*(ga>.5?.075*Math.sin(6.283*cy):.010*Math.sin(12.566*cy+1)),nk=gl01((Math.abs(x)-w*.22)/(w*.2))*(-y/Hh);return[x,y-bob+x*pit+nk*Hh*.022*am*Math.sin(12.566*cy+.8)+(o.ta||0)*nk*Hh*.9]}
+ :(x,y)=>{const t=y/Hh,up=gl01((-.40-t)/.16),an=ta*up,py0=-.46*Hh,u=(x-hx)/sz,au=Math.min(1.15,Math.abs(u)),sd=u<0?-1:1,a=Math.cos(an),b=Math.sin(an);let X1=hx+(x-hx)*a-(y-py0)*b,Y1=py0+(x-hx)*b+(y-py0)*a;
+  // ręce naprzeciw nóg, najmocniej przy dłoniach
+  const re=gl01((au-.66)/.38)*gl01((t+.80)/.18)*(1-gl01((t+.30)/.22))*gl01((1.9-Math.abs(u))/.5)*ar,wy=gl01((t+.80)/.42);const m=sd*ps*D*.062*re*wy;X1+=vx*m;Y1+=vy*cam.r*m-Math.abs(m)*.18;
+  // barki i głowa
+  X1+=ps*Hh*.008*up*(vy<0?-1:1);Y1+=u*ps*Hh*.007*up*(1-gl01((-.80-t)/.05));
+  // poły płaszcza idą za stopami
+  if(t>-.42){const g=gl01((t+.42)/.36)*.62,F=u<0?hipL[0]:hipL[1],G=u<0?hipL[1]:hipL[0],q=.5+.5*Math.min(1,au);X1+=(F[0]*q+G[0]*(1-q))*g;Y1+=(F[1]*q+G[1]*(1-q))*g*.35}
+  return[X1+lu*(1-gl01((t+.45)/.45)*.6),Y1-bob*(1-gl01((t+.30)/.30))]};
+ const G2=[];for(let j=0;j<=ry;j++)for(let i=0;i<=cx;i++)G2.push(go(l+w*fl*i/cx,T+h*j/ry));
+ for(let j=0;j<ry;j++)for(let i=0;i<cx;i++){const a=G2[j*(cx+1)+i],b=G2[j*(cx+1)+i+1],c=G2[(j+1)*(cx+1)+i+1],d=G2[(j+1)*(cx+1)+i];add(s,[a[0],a[1],b[0],b[1],c[0],c[1],d[0],d[1]],0,[i/cx,j/ry,(i+1)/cx,(j+1)/ry],o.t)}
+ cienQ(s,l,l+w*fl,T,T+h);return[X,Y+M.top*f]}
 const puff=(x,z,y,s,r,g,b,a,k=.05)=>{if(a<.004)return;const X=px(x,y),Y=py(x,y,z),R=s*cam.K;if(X<-R||X>W+R||Y<-R||Y>H+R||np++>1400)return;L.push({k:key(x,y)+k,m:1,P:[X-R,Y-R*.92,X+R,Y-R*.92,X+R,Y+R*.92,X-R,Y+R*.92],c:[Math.min(1,r),Math.min(1,g),Math.min(1,b)],a:Math.min(1,a)})};
 const kwadrat=(p,c)=>G.push({m:2,P:p.flatMap(v=>[px(v[0],v[2]),py(v[0],v[2],v[1])]),c,a:c[3]});
 const cien=(p,a)=>SH.push({pl:1,P:p.flatMap(v=>[px(v[0],v[1]),py(v[0],v[1])]),a});
-function wpisz(A,j,q){const s=q.s,P=q.P;let u0=-1,v0=-1,u1=1,v1=1;if(s){u0=s[0]/at.w;v0=(s[1]+s[3]*(q.v0||0))/at.h;u1=(s[0]+s[2])/at.w;v1=(s[1]+s[3])/at.h}const c=q.c||B1,t=q.t||T0;for(let i=0;i<4;i++){const o=(j*4+i)*ST;A[o]=P[i*2];A[o+1]=P[i*2+1];A[o+2]=i===1||i===2?u1:u0;A[o+3]=i>1?v1:v0;A[o+4]=c[0];A[o+5]=c[1];A[o+6]=c[2];A[o+7]=q.a;A[o+8]=t[0];A[o+9]=t[1];A[o+10]=t[2];A[o+11]=t[3]||0;A[o+12]=q.sn||0;A[o+13]=q.je||0;A[o+14]=q.li||0;A[o+15]=q.m||0}}
+function wpisz(A,j,q){const s=q.s,P=q.P;let u0=-1,v0=-1,u1=1,v1=1;if(s){u0=s[0]/at.w;v0=(s[1]+s[3]*(q.v0||0))/at.h;u1=(s[0]+s[2])/at.w;v1=(s[1]+s[3])/at.h;const e=q.uv;if(e){const a=u1-u0,b=v1-v0;u1=u0+a*e[2];u0+=a*e[0];v1=v0+b*e[3];v0+=b*e[1]}}const c=q.c||B1,t=q.t||T0;for(let i=0;i<4;i++){const o=(j*4+i)*ST;A[o]=P[i*2];A[o+1]=P[i*2+1];A[o+2]=i===1||i===2?u1:u0;A[o+3]=i>1?v1:v0;A[o+4]=c[0];A[o+5]=c[1];A[o+6]=c[2];A[o+7]=q.a;A[o+8]=t[0];A[o+9]=t[1];A[o+10]=t[2];A[o+11]=t[3]||0;A[o+12]=q.sn||0;A[o+13]=q.je||0;A[o+14]=q.li||0;A[o+15]=q.m||0}}
 const rys=(A,n)=>{if(!n)return;gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,A,0,n*4*ST);gl.drawElements(gl.TRIANGLES,n*6,gl.UNSIGNED_SHORT,0)};
 const st={sn:0,je:0,sw:[1,1,0,0],fl:[.008,.004]};
 function render(tm){cw=cv.width;ch=cv.height;dpr=cw/W;const g=gl;
