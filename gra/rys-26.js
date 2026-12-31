@@ -66,7 +66,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*px-gl_FragCoord.y)/px-ctr;
  vec2 b2=max(-w,w-N);float ou=max(0.,max(b2.x,b2.y));c*=1.-smoothstep(2.,18.,ou)*.30;
  float sd=texture(C,gl_FragCoord.xy/(S*px)).r;c*=1.-sd*.46*(1.-se.y*.3);c=(c-.5)*sw.y+.5;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.+sw.w);c*=sw.x*vec3(1.+sw.z,1.,1.-sw.z);o=vec4(c,1.);}`;
 const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}};
-const obr=src=>new Promise((r,j)=>{const i=new Image;src+='?v=25';i.onload=()=>r(i);i.onerror=()=>j(new Error('Brak pliku '+src));i.src=src});
+const obr=src=>new Promise((r,j)=>{const i=new Image;src+='?v=26';i.onload=()=>r(i);i.onerror=()=>j(new Error('Brak pliku '+src));i.src=src});
 let img=null,mapTex=null;
 async function init(c){cv=c;gl=c.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:false});if(!gl)return false;
  const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE),duzy=mx>=8192&&HQ,sredni=mx>=4096;at=duzy?ATLAS.d:ATLAS.m;meta=ATLAS.meta;const sf=duzy?'':'_m';
@@ -104,10 +104,11 @@ const rotP=(P,X,Y,a)=>{const c=Math.cos(a),s=Math.sin(a),o=[];for(let i=0;i<8;i+
 const gl01=v=>v<0?0:v>1?1:v*v*(3-2*v);
 /* człowiek jako bryła: przód i plecy owinięte wokół walca o przekroju elipsy, obracane o kąt psi (0 do widza, + w prawo, PI tyłem).
    Sylwetka zachowuje grubość pod każdym kątem, a ręce i narzędzia krążą wokół tułowia. */
+const NOG=ATLAS.nog;
 const PRAWO_=new Set(['luk','spear','bow','kamien','lowca','gosc1','pan','kup1','gornik','rolnik','rolnik0','sadow']);
 let nrP=0;
 function czlowiek(n,x,y,z,o,M){const f=M.s*cam.U*(o.s||1),X=px(x,y)+(o.dx||0)*cam.U,Y=py(x,y,z)+(o.dy||0)*cam.U;if(X<-90||X>W+90||Y<-40||Y>H+160)return;
- nrP++;if(!o.rot&&o.ci!==0){const q=[],R=M.s*62*cam.U*(o.s||1);for(const[a,b]of[[-1,0],[0,-.5],[1,0],[0,.5]])q.push(px(x,y)+a*R,py(x,y,z)+b*R*.9);SH.push({pl:1,P:q,a:.42*(o.a??1)})}const s0=PRAWO_.has(n)?1:-1,mir=o.mi??(o.f?-1:1),k=key(x,y)+(o.k||0),ph=o.ph||0,am=o.am||0,Hh=-M.top*f,rot=o.rot||0,vx=(o.vx||0)*mir,vy=o.vy||0,D=(o.D||.641)*cam.K,cy=((ph/6.28318)%1+1)%1,B=.24*s0,q0=o.q0||0,ps0=q0+B,cs=Math.cos(q0),sn=Math.sin(q0),bok=Math.sin(ps0),zn=cs<0&&Math.abs(vx)>.12?(vx<0?-1:1):bok<0?-1:1,plaski=Math.abs(sn)<.02,osx=M.o*f;
+ nrP++;if(!o.rot&&o.ci!==0){const q=[],R=M.s*62*cam.U*(o.s||1);for(const[a,b]of[[-1,0],[0,-.5],[1,0],[0,.5]])q.push(px(x,y)+a*R,py(x,y,z)+b*R*.9);SH.push({pl:1,P:q,a:.42*(o.a??1)})}const s0=PRAWO_.has(n)?1:-1,mir=o.mi??(o.f?-1:1),k=key(x,y)+(o.k||0),ph=o.ph||0,am=o.am||0,Hh=-M.top*f,rot=o.rot||0,vx=(o.vx||0)*mir,vy=o.vy||0,D=(o.D||.42)*cam.K,cy=((ph/6.28318)%1+1)%1,B=.24*s0,q0=o.q0||0,ps0=q0+B,cs=Math.cos(q0),sn=Math.sin(q0),bok=Math.sin(ps0),zn=cs<0&&Math.abs(vx)>.12?(vx<0?-1:1):bok<0?-1:1,plaski=Math.abs(sn)<.02,osx=M.o*f;
  const kol=o.c||B1;
  const add=(s,P,dk,uv,sh,sh2)=>{P=P.map((v,i)=>i&1?v+Y:X+v*mir);if(rot)P=rotP(P,X,Y,rot);L.push({k,o:nrP,z:dk,s,P,a:o.a??1,c:sh===undefined?kol:[kol[0]*sh,kol[1]*sh,kol[2]*sh],c2:sh2===undefined?0:[kol[0]*sh2,kol[1]*sh2,kol[2]*sh2],t:o.t||T0,sn:0,je:0,li:o.li||0,m:0,v0:0,uv})};
  const cien=(s,l,r,T,b,uv)=>{if(rot||o.ci===0)return;SH.push({s,uv,P:[X+l*mir+T*.62,Y+T*.22,X+r*mir+T*.62,Y+T*.22,X+r*mir+b*.62,Y+b*.22,X+l*mir+b*.62,Y+b*.22],a:(o.ci||.8)*(o.a??1),v0:0})};
@@ -115,14 +116,35 @@ function czlowiek(n,x,y,z,o,M){const f=M.s*cam.U*(o.s||1),X=px(x,y)+(o.dx||0)*ca
  const lat=(v,g=0)=>osx+(v-osx)*cs+g*sn;
  const FO=[],du=.60,LG=Hh*.47,gm=Math.hypot(vx,vy*cam.r),st=Math.min(du,LG*1.02/Math.max(1,D*gm)),pol=D*gm*st*.5*am;
  // miednica opada, gdy nogi są rozstawione, i wznosi się nad nogą podporową
- const dm=(LG-Math.sqrt(Math.max(LG*LG*.5,LG*LG-pol*pol)))*.92+Hh*.010*am,bob=-dm*(.56+.44*Math.cos(12.566*(cy-.03))),kol_x=Hh*.011*am*Math.sin(6.283*(cy-.08))*Math.max(.25,1-Math.abs(vx));
+ const dm=(LG-Math.sqrt(Math.max(LG*LG*.5,LG*LG-pol*pol)))*.92+Hh*.010*am,bob0=-dm*(.56+.44*Math.cos(12.566*(cy-.03))),kol_x=Hh*.011*am*Math.sin(6.283*(cy-.08))*Math.max(.25,1-Math.abs(vx));
  const RW_=[.09,.24,.42,.58,.74,.87,1],RQ=[0,.28,.54,.80,1];
- for(let i=0;i<M.n.length;i++){const q=M.n[i],fy=q[3]*f,fx=lat(q[2]*f),hx=osx+(lat(q[0]*f)-osx)*(1-.16*am),c=(cy+(i?.5:0))%1;let p,up=0,pit=0;
+ // chód na kościach: biodro, kolano i kostka liczone w płaszczyźnie marszu, potem rzut na ekran
+ const Nd=NOG.k[n],NW=Nd&&NOG.w[Nd],kosc=!!NW;let bobk=0;
+ if(kosc){const k=LG/NW[0],l1=NW[1]*k,l2=Math.hypot(NW[2],NW[3])*k,lt=l1+l2,zk=LG-lt,sp_=n==='sadow'?.6:1,A_=Math.min(D*.30,LG*.345)*am*sp_,hz=lt-am*LG*(.047-.018*Math.cos(12.566*(cy-.30))),sg=vx>=0?1:-1,avx=Math.min(1,Math.abs(vx)*1.15),wF=.76+.24*avx,vyr=vy*cam.r,U_='nU_'+Nd,S_='nL_'+Nd,su=at.s[U_],ss=at.s[S_],fu=k/su[6],fsz=k/ss[6];bobk=hz-lt;
+  const px0=osx,R1=NW[4]*k,gr=Math.atan2(NW[3],NW[2]);
+  for(let i=0;i<2;i++){const c=(cy+(i?.5:0))%1,m=i?-1:1;let s,z,fi;
+   if(c<.6){s=A_*(1-2*c/.6);const h=gl01((c-.33)/.27);z=h*.115*LG;fi=c<.1?-.24*(1-c/.1):h*.62}
+   else{const t=(c-.6)/.4;s=A_*(-1+2*t*t*(3-2*t));z=LG*(.115*Math.pow(1-t,1.6)+.055*Math.sin(Math.PI*t));fi=t<.5?.62-.70*gl01(t/.5):-.08-.16*gl01((t-.5)/.5)}
+   z*=am;fi*=am;let dz=hz-z,d=Math.hypot(s,dz);const mx=lt*.998;if(d>mx){dz=Math.sqrt(Math.max(1,mx*mx-s*s));z=hz-dz;d=mx}
+   const cA=Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))),al=Math.atan2(s,dz)+Math.acos(cA),ks=Math.sin(al)*l1,kz=hz-Math.cos(al)*l1;
+   // rozstaw nóg w poprzek marszu; w staniu stopy szerzej niż w kroku
+   const lb=LG*.085*m,lf=LG*(.15-.075*am)*m,Pr=(s_,z_,l)=>[px0+vx*s_-vy*l,-zk-z_+vyr*s_+vx*cam.r*l],stoj=1-am,lx=stoj*(1-Math.abs(vy))*LG*.13*m;
+   const Hp=Pr(0,hz,lb),Kn=Pr(ks,kz,(lb+lf)/2),An=Pr(s,z,lf);Kn[0]+=lx*.55;An[0]+=lx;Hp[0]+=lx*.3;
+   const near=(vx*m>=0)!==(cs<0&&0),dk=near?-.0003:-.0005,shd=near?1:.84,ov=NW[5]?.00004:-.00004;
+   // udo
+   let tx=Kn[0]-Hp[0],ty=Kn[1]-Hp[1];const lp=Math.max(1,Math.hypot(tx,ty));tx/=lp;ty/=lp;const wU=su[2]*fu,xU=-su[4]*k,hU=su[3]*fu,pu=(x,y)=>{const q=y<=l1?y*lp/l1:lp+(y-l1);return[Hp[0]+tx*q+ty*x*sg,Hp[1]+ty*q-tx*x*sg]};
+   const pas=(s_,pt,x0,w,h,y0,V,z_,sh_)=>{let a=pt(x0,y0+h*V[0]),b=pt(x0+w,y0+h*V[0]);for(let j=1;j<V.length;j++){const e=pt(x0,y0+h*V[j]),g=pt(x0+w,y0+h*V[j]);add(s_,[a[0],a[1],b[0],b[1],g[0],g[1],e[0],e[1]],z_,[0,V[j-1],1,V[j]],sh_);if(!rot&&o.ci!==0){const C=p=>[X+p[0]*mir-p[1]*.0+p[1]*.62*1,Y+p[1]*.22];SH.push({s:s_,uv:[0,V[j-1],1,V[j]],P:[...C(a),...C(b),...C(g),...C(e)],a:(o.ci||.8)*(o.a??1),v0:0})}a=e;b=g}};
+   pas(su,pu,xU,wU,hU,0,[0,Math.min(.95,l1/hU),1],dk,shd*.97);
+   // łydka i but: do kostki sztywno z kolanem, stopa ma własny kąt
+   let qx=An[0]-Kn[0],qy=An[1]-Kn[1];const lq=Math.max(1,Math.hypot(qx,qy));qx/=lq;qy/=lq;const cg=Math.cos(gr),sg_=Math.sin(gr),fa=fi*avx,cf=Math.cos(fa),sf=Math.sin(fa),ay=NW[3]*k,axx=NW[2]*k,rl=Math.max(.55,lq/l2),lyd=(x,y)=>{const u=(x*cg+y*sg_),v=(x*sg_-y*cg),u2=u<0?u:u*lq/l2;return[Kn[0]+qx*u2+qy*v*sg,Kn[1]+qy*u2-qx*v*sg]},stp=(x,y)=>{const a=(x-axx)*wF,b=(y-ay)*(1-.12*(1-avx));return[An[0]+(a*cf-b*sf)*sg,An[1]+a*sf+b*cf]},hS=ss[3]*fsz,yS=-ss[5]*k,va=(ay-yS)/hS,dl=.05*LG/hS;
+   pas(ss,(x,y)=>y<ay-.01*LG?lyd(x,y):stp(x,y),-ss[4]*k,ss[2]*fsz,hS,yS,[0,-yS/hS,va-dl,va+dl*.9,1],dk+ov,shd);
+   FO.push([px0+m,vx*s,vyr*s-z,px0+m])}}
+ for(let i=0;i<(kosc?0:M.n.length);i++){const q=M.n[i],fy=q[3]*f,fx=lat(q[2]*f),hx=osx+(lat(q[0]*f)-osx)*(1-.16*am),c=(cy+(i?.5:0))%1;let p,up=0,pit=0;
   if(c<du){p=.5-c/du;const h=gl01((c-.40)/.20);up=h*.055;pit=h*.46;if(c<.09)pit=-.30*(1-c/.09)}
   else{const t=(c-du)/(1-du);p=-.5+t*t*(3-2*t);up=.055*(1-t)*(1-t)+.095*Math.sin(Math.PI*Math.pow(t,.72));pit=t<.45?.46-.69*gl01(t/.45):-.23-.07*(t-.45)/.55}
   const kr=1/Math.max(.001,1),ox=vx*D*st*p*am*kr,oy=vy*cam.r*D*st*p*am-up*LG*am;FO.push([hx,ox,oy,fx]);
   const s=at.s[n+'_'+i];if(!s)continue;const lf=zn===s0||Math.abs(bok)<=.38&&cs>0?1:-1,wn=.86+.14*Math.abs(cs),w=s[2]/s[6]*f*lf*wn,h=s[3]/s[6]*f,T=-s[5]*f,dk=-(q[2]*f-osx)*sn,sh=dk<-1?.88:1;
-  const ry=fy-LG,ay=fy-LG*.12,H0=[hx,ry],A0=[fx,ay],H1=[hx+kol_x,ry-bob],A1=[fx+ox,ay+oy],Lc=Math.hypot(A0[0]-H0[0],A0[1]-H0[1]),dx=A1[0]-H1[0],dy=A1[1]-H1[1],dl=Math.hypot(dx,dy),hh=Math.sqrt(Math.max(0,Lc*Lc-dl*dl))*.5,fw=Math.max(-1,Math.min(1,vx*1.25)),Kn=[(H1[0]+A1[0])/2+fw*hh,(H1[1]+A1[1])/2+Math.abs(vy)*hh*.22],mi=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  const ry=fy-LG,ay=fy-LG*.12,H0=[hx,ry],A0=[fx,ay],H1=[hx+kol_x,ry-bob0],A1=[fx+ox,ay+oy],Lc=Math.hypot(A0[0]-H0[0],A0[1]-H0[1]),dx=A1[0]-H1[0],dy=A1[1]-H1[1],dl=Math.hypot(dx,dy),hh=Math.sqrt(Math.max(0,Lc*Lc-dl*dl))*.5,fw=Math.max(-1,Math.min(1,vx*1.25)),Kn=[(H1[0]+A1[0])/2+fw*hh,(H1[1]+A1[1])/2+Math.abs(vy)*hh*.22],mi=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
   const P1=mi(H1,Kn,.70),P2=mi(Kn,A1,.30),krz=v=>v<.35?mi(H1,Kn,v*2):v>.65?mi(Kn,A1,v*2-1):(()=>{const g=(v-.35)/.30,a=mi(P1,Kn,g),b=mi(Kn,P2,g);return mi(a,b,g)})(),t0=Math.atan2(A0[1]-H0[1],A0[0]-H0[0]),fk=pit*am*zn*Math.min(1,Math.abs(vx)*1.5);
   const mid=v=>{let a=0;while(a<3&&v>RQ[a+1])a++;const g=(v-RQ[a])/(RQ[a+1]-RQ[a]);return(q[4][a]+(q[4][a+1]-q[4][a])*g)*f};
   const wiersz=v=>{const yy=T+h*v,cc=mid(v),xc=lat(cc),lo=(-s[4]*f-cc)*lf*wn,s_=Math.max(0,(yy-ry)/(ay-ry)),rot_=(ox_,oy_,a,C)=>{const c=Math.cos(a),d=Math.sin(a);return[C[0]+ox_*c-oy_*d,C[1]+ox_*d+oy_*c]};
@@ -130,8 +152,8 @@ function czlowiek(n,x,y,z,o,M){const f=M.s*cam.U*(o.s||1),X=px(x,y)+(o.dx||0)*ca
    const C=s_<1?krz(v1):A1,rx=s_<1?H0[0]+(A0[0]-H0[0])*s_:A0[0],r0=xc-rx,ydl=s_<1?0:yy-ay;return[rot_(r0+lo,ydl,an,C),rot_(r0+lo+w,ydl,an,C)]};
   let W1=wiersz(.09);{const mx=(W1[0][0]+W1[1][0])/2,my=(W1[0][1]+W1[1][1])/2,hw=(W1[1][0]-W1[0][0])*.5,hx1=H1[0]+(fx-H0[0])*.12,ty=Math.min(my-2,H1[1]+LG*.02);if(my-ty>1)add(s,[hx1-hw*.92,ty,hx1+hw*.92,ty,W1[1][0],W1[1][1],W1[0][0],W1[0][1]],dk>0?-.00032:-.00052,[0,.10,1,.16],sh*.93)}for(let j=0;j<6;j++){const W2=wiersz(RW_[j+1]);add(s,[...W1[0],...W1[1],...W2[1],...W2[0]],dk>0?-.0003:-.0005,[0,RW_[j],1,RW_[j+1]],sh);W1=W2}
   const l9=fx+(-s[4]*f-q[2]*f)*lf*wn;cien(s,l9+ox*.5,l9+w+ox*.5,T,T+h+oy)}
- const s=at.s[n],sb=at.s[n+'_b']||s;if(!s)return[X,Y];const Wt=s[2]/s[6]*f,Ht=s[3]/s[6]*f,Lx=-s[4]*f,Ty=-s[5]*f,Wb=sb[2]/sb[6]*f,Hb=sb[3]/sb[6]*f,Lb=-sb[4]*f,Tb=-sb[5]*f,ma=Hh<44,nk=ma?4:7,RZ=ma?[0,2,4,5,8,11,14]:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],nr=RZ.length-1,ta=(o.ta||0)*zn,lu=(o.lu||0)*mir,ps=Math.sin(6.283*(cy+.05))*am,ca=Math.cos(ta),sa=Math.sin(ta),pyw=-.46*Hh,sz2=Hh*.17,FL=(()=>{if(FO.length<2)return[0,0];const a=Math.min(FO[0][3],FO[1][3]),b=Math.max(FO[0][3],FO[1][3]);return[Math.min(0,Math.min(FO[0][3]+FO[0][1],FO[1][3]+FO[1][1])-a),Math.max(0,Math.max(FO[0][3]+FO[0][1],FO[1][3]+FO[1][1])-b)]})();
- const go=(x,y)=>{const t=y/Hh,up=gl01((-.40-t)/.16);let X1=osx+(x-osx)*(1+(ca-1)*up)-(y-pyw)*sa*up,Y1=y+((x-osx)*sa+(y-pyw)*(ca-1))*up+(x-osx)/sz2*ps*Hh*.004*up;if(t>-.42){const g=gl01((t+.42)/.40)*.52,u=Math.max(-1,Math.min(1,(x-osx)/sz2));X1+=(u>0?FL[1]*u:FL[0]*-u)*g+Math.sin(12.566*cy-t*3)*am*Hh*.006*g}X1+=kol_x*(1-gl01((t+.35)/.35))+ps*Hh*.007*gl01((-.55-t)/.15)*zn;return[X1+lu*(1-gl01((t+.45)/.45)*.6),Y1-bob*(1-gl01((t+.22)/.22))]};
+ const bob_=kosc?bobk:bob0,s=at.s[n],sb=at.s[n+'_b']||s;if(!s)return[X,Y];const Wt=s[2]/s[6]*f,Ht=s[3]/s[6]*f,Lx=-s[4]*f,Ty=-s[5]*f,Wb=sb[2]/sb[6]*f,Hb=sb[3]/sb[6]*f,Lb=-sb[4]*f,Tb=-sb[5]*f,ma=Hh<44,nk=ma?4:7,RZ=ma?[0,2,4,5,8,11,14]:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],nr=RZ.length-1,ta=(o.ta||0)*zn,lu=(o.lu||0)*mir,ps=Math.sin(6.283*(cy+.05))*am,ca=Math.cos(ta),sa=Math.sin(ta),pyw=-.46*Hh,sz2=Hh*.17,FL=(()=>{if(FO.length<2)return[0,0];const a=Math.min(FO[0][3],FO[1][3]),b=Math.max(FO[0][3],FO[1][3]);return[Math.min(0,Math.min(FO[0][3]+FO[0][1],FO[1][3]+FO[1][1])-a),Math.max(0,Math.max(FO[0][3]+FO[0][1],FO[1][3]+FO[1][1])-b)]})();
+ const go=(x,y)=>{const t=y/Hh,up=gl01((-.40-t)/.16);let X1=osx+(x-osx)*(1+(ca-1)*up)-(y-pyw)*sa*up,Y1=y+((x-osx)*sa+(y-pyw)*(ca-1))*up+(x-osx)/sz2*ps*Hh*.004*up;if(t>-.42){const g=gl01((t+.42)/.40)*.52,u=Math.max(-1,Math.min(1,(x-osx)/sz2));X1+=(u>0?FL[1]*u:FL[0]*-u)*g+Math.sin(12.566*cy-t*3)*am*Hh*.006*g}X1+=kol_x*(1-gl01((t+.35)/.35))+ps*Hh*.007*gl01((-.55-t)/.15)*zn;return[X1+lu*(1-gl01((t+.45)/.45)*.6),Y1-bob_*(1-gl01((t+.22)/.22))]};
  // światło z lewej od góry
  const swi=a=>Math.min(1.08,.80+.27*Math.max(0,Math.cos(a+.45)));
  const RW=[];for(let j=0;j<=nr;j++){const q=M.w[RZ[j]],c=q[0]*f,w=q[1]*f*1.02,hd=RZ[j]<=M.g;RW.push({c:osx+(c-osx)*cs,cx:c,w,d:Math.min(w*(hd?.96:.88),M.w[3][1]*f*[1.05,1.05,1.05,1.05,1.05,1.05,1.1,1.25,1.5,9,9,9,9,9,9][RZ[j]]),y:Ty+Ht*q[2],v:q[2],hd})}
@@ -205,7 +227,7 @@ function render(tm){cw=cv.width;ch=cv.height;dpr=cw/W;const g=gl;
 /* miniatury kart i figura w zakładce rodu */
 function ob2(x,n,X,Y,f,fl=1){const s=at.s[n];if(!s||!img)return;x.save();x.translate(X,Y);x.scale(fl,1);const k=f/s[6];x.imageSmoothingQuality='high';x.drawImage(img,s[0],s[1],s[2],s[3],-s[4]*f,-s[5]*f,s[2]*k,s[3]*k);x.restore()}
 function mini(n,w,h,pad=.04){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),s=at.s[n],M=meta[n];if(!s)return c;if(M&&M.n.length){const top=-M.top,f=h*(1-pad*2)/(top+6);figura(x,n,w/2,h*(1-pad)-4*f,f);return c}const f=Math.min(w*(1-pad*2)/(s[2]/s[6]),h*(1-pad*2)/(s[3]/s[6]));ob2(x,n,w/2+(s[4]-s[2]/s[6]/2)*f,h/2+(s[5]-s[3]/s[6]/2)*f,f);if(at.s[n+'_p'])ob2(x,n+'_p',w/2+(s[4]-s[2]/s[6]/2)*f,h/2+(s[5]-s[3]/s[6]/2)*f,f);if(n==='mill')skrz2(x,w/2+(s[4]-s[2]/s[6]/2)*f,h/2+(s[5]-s[3]/s[6]/2)*f,f);return c}
-function figura(x,n,X,Y,f){const M=meta[n];M.n.forEach((_,i)=>ob2(x,n+'_'+i,X,Y,f));ob2(x,n,X,Y,f);(M.r||[]).forEach((q,i)=>ob2(x,n+'_r'+i,X+q[0]*f,Y+q[1]*f,f))}
+function figura(x,n,X,Y,f){const M=meta[n],d=NOG.k[n],q=d&&NOG.w[d];if(q){const LG=-M.top*.47*f,k=LG/q[0],g=PRAWO_.has(n)?1:-1;for(const m of[-1,1]){x.save();x.translate(X+M.o*f+m*LG*.17,Y+(m*g<0?-LG*.03:0));x.scale(g,1);const kx=-q[2]*k,ky=-LG+q[1]*k,U=()=>ob2(x,'nU_'+d,kx*.5,-LG,k),D=()=>ob2(x,'nL_'+d,kx*.5,ky,k);if(q[5]){U();D()}else{D();U()}x.restore()}}else M.n.forEach((_,i)=>ob2(x,n+'_'+i,X,Y,f));ob2(x,n,X,Y,f);(M.r||[]).forEach((q,i)=>ob2(x,n+'_r'+i,X+q[0]*f,Y+q[1]*f,f))}
 const PS=[[39,-62],[42,45]];
 function skrz2(x,X,Y,f){const s=at.s.skrz,h=ATLAS.mill;for(let i=0;i<4;i++){const a=i*Math.PI/2+.1,c=Math.cos(a),d=Math.sin(a),V=[PS[0][0]*c+PS[1][0]*d,PS[0][1]*c+PS[1][1]*d],w=[-PS[0][0]*d+PS[1][0]*c,-PS[0][1]*d+PS[1][1]*c],o=[X+h[0]*f,Y+h[1]*f];x.save();const k=.96/s[2],m=.37/s[3];x.setTransform(V[0]*f*k,V[1]*f*k,w[0]*f*m,w[1]*f*m,o[0]+(V[0]*.06-w[0]*.235)*f,o[1]+(V[1]*.06-w[1]*.235)*f);x.drawImage(img,s[0],s[1],s[2],s[3],0,0,s[2],s[3]);x.restore()}}
 // chorągiew na maszcie: płótno z pasków faluje na wietrze
