@@ -74,7 +74,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*px-gl_FragCoord.y)/px-ctr;
  vec2 b2=max(-w,w-N);float ou=max(0.,max(b2.x,b2.y));c*=1.-smoothstep(2.,18.,ou)*.30;
  float sd=texture(C,gl_FragCoord.xy/(S*px)).r;c*=1.-sd*.46*(1.-se.y*.3);c=(c-.5)*sw.y+.5;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.+sw.w);c*=sw.x*vec3(1.+sw.z,1.,1.-sw.z);o=vec4(c,1.);}`;
 const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}};
-const obr=src=>new Promise((r,j)=>{const i=new Image;src+='?v=31';i.onload=()=>r(i);i.onerror=()=>j(new Error('Brak pliku '+src));i.src=src});
+const obr=src=>new Promise((r,j)=>{const i=new Image;src+='?v=32';i.onload=()=>r(i);i.onerror=()=>j(new Error('Brak pliku '+src));i.src=src});
 let img=null,mapTex=null;
 async function init(c){cv=c;gl=c.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'high-performance',preserveDrawingBuffer:false});if(!gl)return false;
  const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE),duzy=mx>=8192&&HQ,sredni=mx>=4096;at=duzy?ATLAS.d:ATLAS.m;meta=ATLAS.meta;const sf=duzy?'':'_m';
@@ -105,7 +105,7 @@ function quad(k,n,P,o){const s=at.s[n];if(!s)return;L.push({k,s,P,a:o.a??1,c:o.c
 function sp(n,x,y,z,o={}){const s=at.s[n];if(!s)return;const f=s[7]*cam.U*(o.s||1),t=s[6],w=s[2]/t*f,h=s[3]/t*f*(o.sy??1),X=px(x,y)+(o.dx||0)*cam.U,Y=py(x,y,z)+(o.dy||0)*cam.U,fl=o.f?-1:1;let l=X-s[4]*f*fl,r=l+w*fl,T=Y-s[5]*f*(o.sy??1),b=T+h;const v0=o.v0||0;const T2=T+(b-T)*v0;if(Math.max(l,r)<-60||Math.min(l,r)>W+60||b<-60||T>H+60)return;const w2=o.w||0;
  const P=o.rot?rotP([l,T2,r,T2,r,b,l,b],X,Y,o.rot):[l+w2,T2,r+w2,T2,r,b,l,b];L.push({k:key(x,y)+(o.k||0),s,P,a:o.a??1,c:o.c||B1,t:o.t||T0,sn:o.sn||0,je:o.je||0,li:o.li||0,m:0,v0});
  if(o.ci){const hh=(Y-T2),q=o.ci,bb=b-Y;SH.push({s,P:[l-hh*.62,Y-hh*.20*1+0,r-hh*.62,Y-hh*.20,r+bb*.3,Y+bb*.5,l+bb*.3,Y+bb*.5],a:q*(o.a??1),v0})}}
-function kolo(x,y,f,fl,q,kat,o={}){const s=at.s.kolo,X=px(x,y)+q[0]*f*fl,Y=py(x,y)+q[1]*f,c=Math.cos(kat),d=Math.sin(kat),p=(u,v)=>{const a=c*u-d*v,b=d*u+c*v;return[X+(q[2]*a+q[4]*b)*f*fl,Y+(q[3]*a+q[5]*b)*f]},P=[...p(-1,-1),...p(1,-1),...p(1,1),...p(-1,1)];L.push({k:key(x,y)+(o.k||0),o:nrP,z:.001,s,P,a:1,c:o.c||B1,t:T0,sn:0,je:0,li:0,m:0,v0:0,uv:[0,0,1,1]})}
+function kolo(x,y,f,fl,q,kat,o={}){const s=at.s.kolo,X=px(x,y)+(o.dx||0)*cam.U+q[0]*f*fl,Y=py(x,y)+(o.dy||0)*cam.U+q[1]*f,c=Math.cos(kat),d=Math.sin(kat),p=(u,v)=>{const a=c*u-d*v,b=d*u+c*v;return[X+(q[2]*a+q[4]*b)*f*fl,Y+(q[3]*a+q[5]*b)*f]},P=[...p(-1,-1),...p(1,-1),...p(1,1),...p(-1,1)];L.push({k:key(x,y)+(o.k||0),o:nrP,z:.001,s,P,a:o.a??1,c:o.c||B1,t:T0,sn:0,je:0,li:0,m:0,v0:0,uv:[0,0,1,1]})}
 function plotek(n,x,y,o){const s=at.s[n];if(!s)return;const N=5,f=s[7]*cam.U*(o.s||1),fl=o.f?-1:1,X=px(x,y),Y=py(x,y)+(o.dy||0)*cam.U,l=X-s[4]*f*fl,w=s[2]/s[6]*f*fl,T=Y-s[5]*f,h=s[3]/s[6]*f,na=n==='plot'?.42:.46;if(X<-120*cam.U||X>W+120*cam.U||Y<-20||Y>H+90*cam.U)return;for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N,m=((a+b)/2-.5)*Math.abs(w);L.push({k:key(x,y)-m*na/(cam.K*cam.r),s,P:[l+w*a,T,l+w*b,T,l+w*b,T+h,l+w*a,T+h],a:1,c:B1,t:T0,sn:o.sn||0,je:0,li:0,m:0,v0:0,uv:[a,0,b,1]})}}
 const rotP=(P,X,Y,a)=>{const c=Math.cos(a),s=Math.sin(a),o=[];for(let i=0;i<8;i+=2){const x=P[i]-X,y=P[i+1]-Y;o.push(X+x*c-y*s,Y+x*s+y*c)}return o};
 /* postać: nogi o dwóch odcinkach z kolanem, stopa w podporze stoi w miejscu; tułów to siatka, więc zgina się w pasie, a ręce i poły pracują z krokiem.
@@ -117,7 +117,7 @@ const NOG=ATLAS.nog;
 const PRAWO_=new Set(['luk','spear','bow','kamien','lowca','gosc1','pan','kup1','gornik','rolnik','rolnik0','sadow']);
 let nrP=0;
 function czlowiek(n,x,y,z,o,M){const f=M.s*cam.U*(o.s||1),X=px(x,y)+(o.dx||0)*cam.U,Y=py(x,y,z)+(o.dy||0)*cam.U;if(X<-90||X>W+90||Y<-40||Y>H+160)return;
- nrP++;if(!o.rot&&o.ci!==0){const R=M.s*66*cam.U*(o.s||1),X0=px(x,y),Y0=py(x,y,z);SH.push({pl:1,mm:1,P:[X0-R,Y0-R*.52,X0+R,Y0-R*.52,X0+R,Y0+R*.52,X0-R,Y0+R*.52],a:.80*(o.a??1)})}const s0=PRAWO_.has(n)?1:-1,mir=o.mi??(o.f?-1:1),k=key(x,y)+(o.k||0),ph=o.ph||0,am=o.am||0,Hh=-M.top*f,rot=o.rot||0,vx=(o.vx||0)*mir,vy=o.vy||0,D=(o.D||.56)*cam.K,cy=((ph/6.28318)%1+1)%1,B=.24*s0,q0=o.q0||0,ps0=q0+B,cs=Math.cos(q0),sn=Math.sin(q0),bok=Math.sin(ps0),zn=cs<0&&Math.abs(vx)>.12?(vx<0?-1:1):bok<0?-1:1,plaski=Math.abs(sn)<.02,osx=M.o*f;
+ nrP++;if(!o.rot&&o.ci!==0){const R=M.s*66*cam.U*(o.s||1),X0=px(x,y),Y0=py(x,y,z);SH.push({pl:1,mm:1,P:[X0-R,Y0-R*.52,X0+R,Y0-R*.52,X0+R,Y0+R*.52,X0-R,Y0+R*.52],a:.80*(o.a??1)})}const s0=PRAWO_.has(n)?1:-1,mir=o.mi??(o.f?-1:1),k=key(x,y)+(o.k||0),ph=o.ph||0,am=o.am||0,Hh=-M.top*f,rot=o.rot||0,vx=(o.vx||0)*mir,vy=o.vy||0,D=(o.D||.42)*cam.K,cy=((ph/6.28318)%1+1)%1,B=.24*s0,q0=o.q0||0,ps0=q0+B,cs=Math.cos(q0),sn=Math.sin(q0),bok=Math.sin(ps0),zn=cs<0&&Math.abs(vx)>.12?(vx<0?-1:1):bok<0?-1:1,plaski=Math.abs(sn)<.02,osx=M.o*f;
  const kol=o.c||B1;
  const add=(s,P,dk,uv,sh,sh2)=>{P=P.map((v,i)=>i&1?v+Y:X+v*mir);if(rot)P=rotP(P,X,Y,rot);L.push({k,o:nrP,z:dk,s,P,a:o.a??1,c:sh===undefined?kol:[kol[0]*sh,kol[1]*sh,kol[2]*sh],c2:sh2===undefined?0:[kol[0]*sh2,kol[1]*sh2,kol[2]*sh2],t:o.t||T0,sn:0,je:0,li:o.li||0,m:0,v0:0,uv})};
  const cien=(s,l,r,T,b,uv)=>{if(rot||o.ci===0)return;SH.push({s,uv,P:[X+l*mir+T*.62,Y+T*.22,X+r*mir+T*.62,Y+T*.22,X+r*mir+b*.62,Y+b*.22,X+l*mir+b*.62,Y+b*.22],a:(o.ci||.8)*(o.a??1),v0:0})};
@@ -129,7 +129,7 @@ function czlowiek(n,x,y,z,o,M){const f=M.s*cam.U*(o.s||1),X=px(x,y)+(o.dx||0)*ca
  const RW_=[.09,.24,.42,.58,.74,.87,1],RQ=[0,.28,.54,.80,1];
  // chód na kosi_ciach: biodro, kolano i kostka liczone w płaszczyźnie marszu, potem rzut na ekran
  const Nd=NOG.k[n],NW=Nd&&NOG.w[Nd],kosc=!!NW;let bobk=0;
- if(kosc){const k=LG/NW[0],l1=NW[1]*k,l2=Math.hypot(NW[2],NW[3])*k,lt=l1+l2,zk=LG-lt,sp_=n==='sadow'?.6:1,A_=Math.min(D*.30,LG*.41)*am*sp_,hz=lt-LG*.035*(o.ce||0)*(1-am)-am*LG*(.050-.034*Math.cos(12.566*(cy-.30))),sg=vx>=0?1:-1,avx=Math.min(1,Math.abs(vx)*1.15),wF=.76+.24*avx,vyr=vy*cam.r,U_='nU_'+Nd,S_='nL_'+Nd,su=at.s[U_],ss=at.s[S_],fu=k/su[6],fsz=k/ss[6];bobk=hz-lt;
+ if(kosc){const k=LG/NW[0],l1=NW[1]*k,l2=Math.hypot(NW[2],NW[3])*k,lt=l1+l2,zk=LG-lt,sp_=n==='sadow'?.6:1,A_=Math.min(D*.30,LG*.50)*am*sp_,hz=lt-LG*.035*(o.ce||0)*(1-am)-am*LG*(.050-.034*Math.cos(12.566*(cy-.30))),sg=vx>=0?1:-1,avx=Math.min(1,Math.abs(vx)*1.15),avs=Math.abs(vx),pion=gl01((.52-avs)/.30),axx_=NW[2]*k,wF=Math.max(.56,.34+.70*avs),vyr=vy*cam.r,U_='nU_'+Nd,S_='nL_'+Nd,su=at.s[U_],ss=at.s[S_],fu=k/su[6],fsz=k/ss[6];bobk=hz-lt;
   const px0=osx,R1=NW[4]*k,gr=Math.atan2(NW[3],NW[2]);
   for(let i=0;i<2;i++){const c=(cy+(i?.5:0))%1,m=i?-1:1;let s,z,fi;
    if(c<.6){s=A_*(1-2*c/.6);const h=gl01((c-.33)/.27);z=h*.090*LG;fi=c<.1?-.30*(1-c/.1):h*.52}
@@ -137,7 +137,7 @@ function czlowiek(n,x,y,z,o,M){const f=M.s*cam.U*(o.s||1),X=px(x,y)+(o.dx||0)*ca
    s+=LG*.015*am;if(o.ce)s+=(i?-1:1)*LG*.19*o.ce*(1-am);z*=am;fi*=am;let dz=hz-z,d=Math.hypot(s,dz);const mx=lt*.998;if(d>mx){dz=Math.sqrt(Math.max(1,mx*mx-s*s));z=hz-dz;d=mx}
    const cA=Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))),al=Math.atan2(s,dz)+Math.acos(cA),ks=Math.sin(al)*l1,kz=hz-Math.cos(al)*l1;
    // rozstaw nóg w poprzek marszu; w staniu stopy szerzej niż w kroku
-   const lb=LG*.085*m,lf=LG*(.15-.075*am)*m,Pr=(s_,z_,l)=>[px0+vx*s_-vy*l,-zk-z_+vyr*s_+vx*cam.r*l],stoj=1-am,lx=stoj*(1-Math.abs(vy))*LG*.13*m;
+   const sgF=am>.02&&pion>.5?(-vy*m>=0?1:-1):sg,lb=LG*(.085+.035*pion)*m,lf=LG*(.15-.075*am+.055*am*pion)*m,nach=am*cam.r*(pion>.5?vy*.40:vy*.56/Math.max(.55,avs)),cent=(ss[2]*fsz*.5-ss[4]*k-axx_)*wF*pion*.55,Pr=(s_,z_,l)=>[px0+vx*s_-vy*l,-zk-z_+vyr*s_+vx*cam.r*l],stoj=1-am,lx=stoj*(1-Math.abs(vy))*LG*.13*m;
    const Hp=Pr(0,hz,lb),Kn=Pr(ks,kz,(lb+lf)/2),An=Pr(s,z,lf);Kn[0]+=lx*.55;An[0]+=lx;Hp[0]+=lx*.3;{const l_=(o.lu||0)*mir;Hp[0]+=l_*.85;Kn[0]+=l_*.42}
    const near=(vx*m>=0)!==(cs<0&&0),dk=near?-.0003:-.0005,shd=near?1:.84,ov=NW[5]?.00004:-.00004;
    // udo
@@ -145,7 +145,7 @@ function czlowiek(n,x,y,z,o,M){const f=M.s*cam.U*(o.s||1),X=px(x,y)+(o.dx||0)*ca
    const pas=(s_,pt,x0,w,h,y0,V,z_,sh_)=>{let a=pt(x0,y0+h*V[0]),b=pt(x0+w,y0+h*V[0]);for(let j=1;j<V.length;j++){const e=pt(x0,y0+h*V[j]),g=pt(x0+w,y0+h*V[j]);add(s_,[a[0],a[1],b[0],b[1],g[0],g[1],e[0],e[1]],z_,[0,V[j-1],1,V[j]],sh_);if(!rot&&o.ci!==0){const C=p=>[X+p[0]*mir-p[1]*.0+p[1]*.62*1,Y+p[1]*.22];SH.push({s:s_,uv:[0,V[j-1],1,V[j]],P:[...C(a),...C(b),...C(g),...C(e)],a:(o.ci||.8)*(o.a??1),v0:0})}a=e;b=g}};
    pas(su,pu,xU,wU,hU,0,[0,Math.min(.95,l1/hU),1],dk,shd*.97);
    // łydka i but: do kostki sztywno z kolanem, stopa ma własny kąt
-   let qx=An[0]-Kn[0],qy=An[1]-Kn[1];const lq=Math.max(1,Math.hypot(qx,qy));qx/=lq;qy/=lq;const cg=Math.cos(gr),sg_=Math.sin(gr),fa=fi*avx,cf=Math.cos(fa),sf=Math.sin(fa),ay=NW[3]*k,axx=NW[2]*k,rl=Math.max(.55,lq/l2),lyd=(x,y)=>{const u=(x*cg+y*sg_),v=(x*sg_-y*cg),u2=u<0?u:u*lq/l2;return[Kn[0]+qx*u2+qy*v*sg,Kn[1]+qy*u2-qx*v*sg]},stp=(x,y)=>{const a=(x-axx)*wF,b=(y-ay)*(1-.12*(1-avx));return[An[0]+(a*cf-b*sf)*sg,An[1]+a*sf+b*cf]},hS=ss[3]*fsz,yS=-ss[5]*k,va=(ay-yS)/hS,dl=.05*LG/hS;
+   let qx=An[0]-Kn[0],qy=An[1]-Kn[1];const lq=Math.max(1,Math.hypot(qx,qy));qx/=lq;qy/=lq;const cg=Math.cos(gr),sg_=Math.sin(gr),fa=fi*avx,cf=Math.cos(fa),sf=Math.sin(fa),ay=NW[3]*k,axx=NW[2]*k,rl=Math.max(.55,lq/l2),lyd=(x,y)=>{const u=(x*cg+y*sg_),v=(x*sg_-y*cg),u2=u<0?u:u*lq/l2;return[Kn[0]+qx*u2+qy*v*sgF,Kn[1]+qy*u2-qx*v*sgF]},stp=(x,y)=>{const a=(x-axx)*wF,b=(y-ay)*(1-.12*(1-avx));return[An[0]+(a*cf-b*sf-cent)*sgF,An[1]+a*sf+b*cf+(a-cent)*nach]},hS=ss[3]*fsz,yS=-ss[5]*k,va=(ay-yS)/hS,dl=.05*LG/hS;
    pas(ss,(x,y)=>y<ay-.01*LG?lyd(x,y):stp(x,y),-ss[4]*k,ss[2]*fsz,hS,yS,[0,-yS/hS,va-dl,va+dl*.9,1],dk+ov,shd);
    FO.push([px0+m,vx*s,vyr*s-z,px0+m])}}
  for(let i=0;i<(kosc?0:M.n.length);i++){const q=M.n[i],fy=q[3]*f,fx=lat(q[2]*f),hx=osx+(lat(q[0]*f)-osx)*(1-.16*am),c=(cy+(i?.5:0))%1;let p,up=0,pit=0;
@@ -249,7 +249,7 @@ float nv=dot(n,vec3(0.,.5,.866)),od=1.;if(nv<-.04){n=-n;nv=-nv;od=.74;}float d=m
 q*=c.rgb;q+=l.x*vec3(1.,.86,.6);q=(q-.5)*sw.y+.5;q=mix(vec3(dot(q,vec3(.3,.59,.11))),q,1.+sw.w);q*=sw.x*vec3(1.+sw.z,1.,1.-sw.z);o=vec4(clamp(q,0.,1.),1.)*c.a;}`;
 const FC=`#version 300 es
 precision mediump float;uniform float a;out vec4 o;void main(){o=vec4(a);}`;
-async function brylyInit(){pM=prog(VM,FM);pC=prog(VM.replace('#version 300 es\n','#version 300 es\n#define CIEN\n'),FC);const[i,b]=await Promise.all([obr('bryly.webp'),fetch('bryly.bin?v=31').then(r=>{if(!r.ok)throw new Error('Brak pliku bryly.bin');return r.arrayBuffer()})]),g=gl,M=BRYLY;
+async function brylyInit(){pM=prog(VM,FM);pC=prog(VM.replace('#version 300 es\n','#version 300 es\n#define CIEN\n'),FC);const[i,b]=await Promise.all([obr('bryly.webp'),fetch('bryly.bin?v=32').then(r=>{if(!r.ok)throw new Error('Brak pliku bryly.bin');return r.arrayBuffer()})]),g=gl,M=BRYLY;
  tB=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tB);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,i);g.generateMipmap(g.TEXTURE_2D);for(const[a,c]of[[g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR],[g.TEXTURE_MAX_LEVEL,3],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,a,c);
  const v=g.createBuffer(),x=g.createBuffer(),B=M.nv*20;mVA=g.createVertexArray();g.bindVertexArray(mVA);g.bindBuffer(g.ARRAY_BUFFER,v);g.bufferData(g.ARRAY_BUFFER,new Uint8Array(b,0,B),g.STATIC_DRAW);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,x);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint8Array(b,B),g.STATIC_DRAW);mVA2={v,x};for(let l=0;l<4;l++)g.enableVertexAttribArray(l);g.bindVertexArray(null);
  for(const n in M.m){const q=M.m[n];BD[n]={v:q[0],nv:q[1],i:q[2],n:q[3],J:q[4]||{}}}gotB=true}
