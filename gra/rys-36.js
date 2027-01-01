@@ -74,7 +74,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*px-gl_FragCoord.y)/px-ctr;
  vec2 b2=max(-w,w-N);float ou=max(0.,max(b2.x,b2.y));c*=1.-smoothstep(2.,18.,ou)*.30;
  float sd=texture(C,gl_FragCoord.xy/(S*px)).r;c*=1.-sd*.46*(1.-se.y*.3);c=(c-.5)*sw.y+.5;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.+sw.w);c*=sw.x*vec3(1.+sw.z,1.,1.-sw.z);o=vec4(c,1.);}`;
 const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}};
-const obr=src=>new Promise((r,j)=>{const i=new Image;src+='?v=35';i.onload=()=>r(i);i.onerror=()=>j(new Error('Brak pliku '+src));i.src=src});
+const obr=src=>new Promise((r,j)=>{const i=new Image;src+='?v=36';i.onload=()=>r(i);i.onerror=()=>j(new Error('Brak pliku '+src));i.src=src});
 let img=null,mapTex=null;
 async function init(c){cv=c;gl=c.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'high-performance',preserveDrawingBuffer:false});if(!gl)return false;
  const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE),duzy=mx>=8192&&HQ,sredni=mx>=4096;at=duzy?ATLAS.d:ATLAS.m;meta=ATLAS.meta;const sf=duzy?'':'_m';
@@ -94,7 +94,7 @@ function szumy(){const N=512,d=new Float32Array(N*N),L=(per,sd)=>{const r=new Fl
 function teren(d,n){if(!tNZ)szumy();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tM);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,d);tMx=n}
 function drogi(c){gl.activeTexture(gl.TEXTURE0);if(!tV)tV=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tV);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b)}
 /* kamera: rzut izometryczny; yaw obraca mapę, obrazki stoją zawsze przodem */
-function camera(w,h,x,y,d,yaw,rat,cy=.5){W=w;H=h;cam.x=x;cam.y=y;cam.d=d;cam.U=Math.max(.2,h*2.7/d/128*(w<h?.62:1));cam.K=cam.U*128/Q2;cam.c=Math.cos(yaw);cam.s=Math.sin(yaw);cam.r=rat;cam.sx=w/2;cam.sy=h*cy;L.length=G.length=SH.length=0;plN=0}
+function camera(w,h,x,y,d,yaw,rat,cy=.5){W=w;H=h;cam.x=x;cam.y=y;cam.d=d;cam.U=Math.max(.075,h*2.7/d/128*(w<h?.62:1));cam.K=cam.U*128/Q2;cam.c=Math.cos(yaw);cam.s=Math.sin(yaw);cam.r=rat;cam.sx=w/2;cam.sy=h*cy;L.length=G.length=SH.length=0;plN=0}
 const px=(x,y)=>((x-cam.x)*cam.c-(y-cam.y)*cam.s)*cam.K+cam.sx,py=(x,y,z=0)=>((x-cam.x)*cam.s+(y-cam.y)*cam.c)*cam.K*cam.r+cam.sy-z*VZ*cam.U,key=(x,y)=>x*cam.s+y*cam.c;
 const proj=(x,z,y)=>[px(x,y),py(x,y,z),cam.d];
 const wld=(p,q)=>{const a=(p-cam.sx)/cam.K,b=(q-cam.sy)/cam.K/cam.r;return[cam.x+a*cam.c+b*cam.s,cam.y-a*cam.s+b*cam.c]};
@@ -117,8 +117,8 @@ const NOG=ATLAS.nog;
 /* ruchy robocze: faza 0..1, uderzenie wypada na przełomie 1 i 0 */
 const KR={kamien:'skora',kowal:'skora',sadow:'skora'},SBK={kamien:[-.150,.135,.690],kowal:[-.120,.180,.690],sadow:[-.128,.160,.675]};
 function ruch(t,c){const m=(a,b,k)=>a+(b-a)*k;
- if(t==='axe'||t==='pick'||t==='mlot'){const r=c<.14?0:c<.58?gl01((c-.14)/.44):c<.70?1:1-Math.pow((c-.70)/.30,2),od=c<.14?Math.sin(c/.14*3.1416):0,
-  q={axe:[-.22,1.95,.16,.17,.47,.72,.20,.27,.27],pick:[-.72,1.90,.17,.17,.52,.74,.20,.27,.36],mlot:[-.12,1.75,.25,.20,.47,.74,.03,.03,.18]}[t];return{t,th:m(q[0],q[1],r)+od*.07,u:m(q[2],q[3],r)+.06*Math.sin(3.1416*r),v:m(q[4],q[5],r),a2:m(q[6],q[7],r),ta:m(q[8],-.11,r),kn:m(.10,0,r),lu:m(.045,-.030,r)}}
+ if(t==='axe'||t==='pick'||t==='mlot'||t==='rab'){const r=c<.14?0:c<.58?gl01((c-.14)/.44):c<.70?1:1-Math.pow((c-.70)/.30,2),od=c<.14?Math.sin(c/.14*3.1416):0,
+  q={axe:[-.22,1.95,.16,.17,.47,.72,.20,.27,.27],pick:[-.72,1.90,.17,.17,.52,.74,.20,.27,.36],mlot:[-.12,1.75,.25,.20,.47,.74,.03,.03,.18],rab:[-.80,1.90,.17,.17,.53,.74,.20,.27,.38]}[t];return{t:t==='rab'?'axe':t,th:m(q[0],q[1],r)+od*.07,u:m(q[2],q[3],r)+.06*Math.sin(3.1416*r),v:m(q[4],q[5],r),a2:m(q[6],q[7],r),ta:m(q[8],-.11,r),kn:m(.10,0,r),lu:m(.045,-.030,r)}}
  if(t==='kos'){const k=c<.08?0:c<.55?gl01((c-.08)/.47):1-gl01((c-.55)/.45);return{t,f:m(-1.0,.80,k),ta:.19,kn:.07,lu:m(.035,-.030,k),sk:m(-.9,.9,k)}}
  if(t==='pila'){const k=.5-.5*Math.cos(c*6.283);return{t,th:-.14,u:m(.13,.27,k),v:m(.49,.46,k),ta:m(.17,.29,k),kn:.06,lu:m(-.015,.035,k)}}
  if(t==='jab'){const k=c<.36?gl01(c/.36):c<.52?1:1-gl01((c-.52)/.33);return{t,u:m(.24,.25,k),v:m(.42,1.03,k)-(c>.36&&c<.52?.03*Math.sin((c-.36)/.16*3.1416):0),g:c>.45&&c<.86,sp:c>=.86?(c-.86)/.14:-1,ta:m(.10,-.03,k),kn:m(.05,0,k),lu:m(.02,.01,k)}}
@@ -282,7 +282,7 @@ float nv=dot(n,vec3(0.,.5,.866)),od=1.;if(nv<-.04){n=-n;nv=-nv;od=.74;}float d=m
 q*=c.rgb;q+=l.x*vec3(1.,.86,.6);q=(q-.5)*sw.y+.5;q=mix(vec3(dot(q,vec3(.3,.59,.11))),q,1.+sw.w);q*=sw.x*vec3(1.+sw.z,1.,1.-sw.z);o=vec4(clamp(q,0.,1.),1.)*c.a;}`;
 const FC=`#version 300 es
 precision mediump float;uniform float a;out vec4 o;void main(){o=vec4(a);}`;
-async function brylyInit(){pM=prog(VM,FM);pC=prog(VM.replace('#version 300 es\n','#version 300 es\n#define CIEN\n'),FC);const[i,b]=await Promise.all([obr('bryly.webp'),fetch('bryly.bin?v=35').then(r=>{if(!r.ok)throw new Error('Brak pliku bryly.bin');return r.arrayBuffer()})]),g=gl,M=BRYLY;
+async function brylyInit(){pM=prog(VM,FM);pC=prog(VM.replace('#version 300 es\n','#version 300 es\n#define CIEN\n'),FC);const[i,b]=await Promise.all([obr('bryly.webp'),fetch('bryly.bin?v=36').then(r=>{if(!r.ok)throw new Error('Brak pliku bryly.bin');return r.arrayBuffer()})]),g=gl,M=BRYLY;
  tB=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tB);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,i);g.generateMipmap(g.TEXTURE_2D);for(const[a,c]of[[g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR],[g.TEXTURE_MAX_LEVEL,3],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,a,c);
  const v=g.createBuffer(),x=g.createBuffer(),B=M.nv*20;mVA=g.createVertexArray();g.bindVertexArray(mVA);g.bindBuffer(g.ARRAY_BUFFER,v);g.bufferData(g.ARRAY_BUFFER,new Uint8Array(b,0,B),g.STATIC_DRAW);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,x);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint8Array(b,B),g.STATIC_DRAW);mVA2={v,x};for(let l=0;l<4;l++)g.enableVertexAttribArray(l);g.bindVertexArray(null);
  for(const n in M.m){const q=M.m[n];BD[n]={v:q[0],nv:q[1],i:q[2],n:q[3],J:q[4]||{}}}gotB=true}
